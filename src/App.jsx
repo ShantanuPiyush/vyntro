@@ -7,6 +7,7 @@ import AddProduct from "./pages/AddProduct.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import DashboardLayout from "./layouts/DashboardLayout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import SuperAdminApp from "./superadmin/SuperAdminApp.jsx";
 
 export default function App() {
   return (
@@ -14,6 +15,9 @@ export default function App() {
       {/* Public */}
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<Login />} />
+
+      {/* Super Admin: apna login + apna layout, isliye protected block ke bahar */}
+      <Route path="/super-admin/*" element={<SuperAdminApp basePath="/super-admin" />} />
 
       {/* Protected: sidebar wala layout */}
       <Route element={<ProtectedRoute />}>
