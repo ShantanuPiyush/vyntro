@@ -4,6 +4,7 @@ import SuperAdminLogin from "./SuperAdminLogin.jsx";
 import Layout, { Guard } from "./Layout.jsx";
 import Tenants from "./pages/Tenants.jsx";
 import ComingSoon from "./pages/ComingSoon.jsx";
+import CreateTenant from "./pages/CreateTenant.jsx";
 
 function Go({ to }) {
   const base = useBase();
@@ -11,9 +12,9 @@ function Go({ to }) {
 }
 
 /*
-  App.jsx me bas ye ek line jodni hai:
+  Mount in App.jsx (outside any other protected layout):
     <Route path="/super-admin/*" element={<SuperAdminApp basePath="/super-admin" />} />
-  (path aur basePath dono same rakhna. Prefix badalna ho to dono jagah badal do.)
+  Keep `path` and `basePath` in sync if you change the prefix.
 */
 export default function SuperAdminApp({ basePath = "/super-admin" }) {
   return (
@@ -26,10 +27,10 @@ export default function SuperAdminApp({ basePath = "/super-admin" }) {
             <Route element={<Layout />}>
               <Route index element={<Go to="/tenants" />} />
               <Route path="tenants" element={<Tenants />} />
-              <Route path="tenants/new" element={<ComingSoon title="Create Tenant" />} />
+              <Route path="tenants/new" element={<CreateTenant />} />
               <Route path="tenants/:id/edit" element={<ComingSoon title="Edit Tenant" />} />
 
-              {/* khali routes: design aane par page bana denge */}
+              {/* Placeholder routes: pages to be built */}
               <Route path="dashboard" element={<ComingSoon title="Dashboard" />} />
               <Route path="companies" element={<ComingSoon title="Companies" />} />
               <Route path="users" element={<ComingSoon title="Users" />} />

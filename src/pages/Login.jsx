@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { loginTenant } from "../api/tenantApi.js";
+import { isTenantLoggedIn, saveTenantAuth } from "../auth/tenantAuth.js";
 import "./Login.css";
+import "./LoginAuth.css";
 
-/* ---------- chhote icons (inline SVG) ---------- */
+/* ---------- small inline icons ---------- */
 const Icon = ({ children, size = 20 }) => (
   <svg
     width={size}
@@ -82,23 +85,6 @@ const ChartIcon = () => (
   </Icon>
 );
 
-const GoogleLogo = () => (
-  <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-    <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
-    <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z" />
-    <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z" />
-    <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
-  </svg>
-);
-const MicrosoftLogo = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="2" y="2" width="9.5" height="9.5" fill="#F25022" />
-    <rect x="12.5" y="2" width="9.5" height="9.5" fill="#7FBA00" />
-    <rect x="2" y="12.5" width="9.5" height="9.5" fill="#00A4EF" />
-    <rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#FFB900" />
-  </svg>
-);
-
 const Logo = () => (
   <div className="bb-logo">
     <span className="bb-logo-mark">V</span>
@@ -115,16 +101,40 @@ const features = [
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  // Already signed in -> skip the login screen
+  if (isTenantLoggedIn()) return <Navigate to="/dashboard" replace />;
+
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // Abhi fake login hai. Baad me yahan API call lagana.
-    localStorage.setItem("isLoggedIn", "true");
-    navigate("/dashboard");
+    if (loading) return;
+    setError("");
+    setLoading(true);
+    try {
+      const data = await loginTenant(username.trim(), password);
+      if (!data?.accessToken) throw new Error("Sign in failed. Please try again.");
+      if (data.userType === "SUPER_ADMIN") {
+        throw new Error("Super Admin accounts must sign in from the Super Admin portal.");
+      }
+      saveTenantAuth(data, remember);
+
+      const from = location.state?.from;
+      navigate(from ? `${from.pathname}${from.search || ""}` : "/dashboard", { replace: true });
+    } catch (err) {
+      const friendly = err.status === 401 || err.status === 403 || err.status === 400
+        ? err.message || "Invalid username or password."
+        : err.message || "Sign in failed. Please try again.";
+      setError(friendly);
+      setLoading(false);
+    }
   };
 
   return (
@@ -144,7 +154,7 @@ export default function Login() {
           </p>
         </div>
 
-        {/* Design wala background image chahiye to .bb-globe ki jagah apni image laga sakte ho */}
+        {/* To use a real background image, replace .bb-globe with your own image */}
         <div className="bb-globe" aria-hidden="true" />
 
         <div className="bb-features">
@@ -164,6 +174,8 @@ export default function Login() {
             Welcome to <span>Vyntro</span>
           </h2>
           <p className="bb-sub">Sign in to access your business workspace.</p>
+
+          {error && <div className="bb-alert" role="alert">{error}</div>}
 
           <label className="bb-label" htmlFor="username">
             Username / Email
@@ -223,8 +235,8 @@ export default function Login() {
             <span>Remember me</span>
           </label>
 
-          <button type="submit" className="bb-submit">
-            Sign In <ArrowIcon />
+          <button type="submit" className="bb-submit" disabled={loading}>
+            {loading ? "Signing in..." : <>Sign In <ArrowIcon /></>}
           </button>
 
           <p className="bb-secure">

@@ -15,7 +15,7 @@ export function Guard() {
   return <Outlet />;
 }
 
-/* ---------- sidebar menu (path nahi = page abhi nahi bana, route khali hai) ---------- */
+/* ---------- sidebar menu ---------- */
 const links = [
   { label: "Tenants", icon: I.building, to: "/tenants" },
   { label: "Companies", icon: I.building, to: "/companies" },

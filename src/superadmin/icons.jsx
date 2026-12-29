@@ -42,6 +42,17 @@ export const I = {
   layers: <S size={16}><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /></S>,
   warn: <S size={18}><path d="M12 3l10 18H2L12 3z" /><path d="M12 10v5M12 18h.01" /></S>,
   refresh: <S size={18}><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" /></S>,
+  globe: <S><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></S>,
+  phone: <S><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></S>,
+  briefcase: <S><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" /></S>,
+  pin: <S><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></S>,
+  hash: <S><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16" /></S>,
+  doc: <S><path d="M6 3h9l4 4v14H6V3z" /><path d="M14 3v5h5M9 13h7M9 17h7" /></S>,
+  bank: <S><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18" /></S>,
+  stack: <S><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5M3 17.5l9 5 9-5" /></S>,
+  user: <S><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></S>,
+  userBig: <S size={30}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></S>,
+  buildingBig: <S size={30}><rect x="4" y="3" width="10" height="18" rx="1" /><path d="M14 9h6v12h-6M8 7h2M8 11h2M8 15h2" /></S>,
 };
 
 export function LogoMark({ size = 36 }) {

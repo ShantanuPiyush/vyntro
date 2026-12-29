@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { clearAuth, readAuth, saveAuth } from "./storage.js";
 
-/* ---- base path (kis URL par mount hua hai) ---- */
+/* ---- base path (the URL prefix this module is mounted on) ---- */
 const BaseCtx = createContext("/super-admin");
 export const BaseProvider = BaseCtx.Provider;
 export const useBase = () => useContext(BaseCtx);
@@ -33,7 +33,7 @@ export function SAAuthProvider({ children }) {
     setAuth(null);
   }, []);
 
-  // token expire / 401 aane par api.js ye event bhejta hai
+  // api.js dispatches this event on a 401 (expired or invalid token)
   useEffect(() => {
     window.addEventListener("vyntro:sa-unauthorized", logout);
     return () => window.removeEventListener("vyntro:sa-unauthorized", logout);

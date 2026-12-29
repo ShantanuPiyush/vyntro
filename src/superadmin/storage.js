@@ -1,4 +1,4 @@
-// Super admin ka token alag key me rakhte hain, taaki tumhare tenant login se na takraye.
+// The super admin session uses its own key so it never clashes with the tenant login.
 export const AUTH_KEY = "vyntro_sa_auth";
 
 function isExpired(token) {
@@ -25,8 +25,8 @@ export function clearAuth() {
   sessionStorage.removeItem(AUTH_KEY);
 }
 
-// remember = true  -> browser band hone par bhi login rahega
-// remember = false -> sirf is tab tak
+// remember = true  -> session survives a browser restart (localStorage)
+// remember = false -> session ends when the tab closes (sessionStorage)
 export function saveAuth(auth, remember) {
   clearAuth();
   (remember ? localStorage : sessionStorage).setItem(AUTH_KEY, JSON.stringify(auth));

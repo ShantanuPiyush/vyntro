@@ -1,14 +1,14 @@
 import { Link } from "react-router-dom";
 import { useBase } from "../context.jsx";
 
-// Jin pages ka design abhi nahi aaya, unka route khali yahin dikhta hai.
+// Placeholder for routes whose screens are not built yet.
 export default function ComingSoon({ title = "Page" }) {
   const base = useBase();
   return (
     <div className="sa-soon">
       <h1>{title}</h1>
-      <p>Ye page abhi bana nahi hai. Jald aayega.</p>
-      <Link className="sa-btn sa-btn-outline" to={`${base}/tenants`}>Tenants par jao</Link>
+      <p>This section is under development and will be available soon.</p>
+      <Link className="sa-btn sa-btn-outline" to={`${base}/tenants`}>Back to Tenants</Link>
     </div>
   );
 }

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { listTenants, setTenantStatus } from "../api.js";
 import { useBase } from "../context.jsx";
 import { I } from "../icons.jsx";
 
-/* API ke field names thode alag ho sakte hain, isliye ek jagah map kar liya */
+/* Maps an API tenant to the shape used by this screen. */
 const norm = (t) => ({
   raw: t,
   id: t.id,
@@ -43,6 +43,7 @@ const StatusPill = ({ status }) => {
 export default function Tenants() {
   const base = useBase();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -69,6 +70,16 @@ export default function Tenants() {
     }
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  // Success message passed from the Create Tenant screen
+  useEffect(() => {
+    if (location.state?.toast) {
+      setToast(location.state.toast);
+      navigate(location.pathname, { replace: true, state: null });
+      const id = setTimeout(() => setToast(""), 3500);
+      return () => clearTimeout(id);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setPage(1); }, [q, status, plan, size]);
 
   const showToast = (m) => { setToast(m); setTimeout(() => setToast(""), 2600); };
@@ -104,7 +115,7 @@ export default function Tenants() {
       const res = await setTenantStatus(t.id, next);
       const updated = res && typeof res === "object" && res.id ? norm(res) : { ...t, status: next };
       setItems((prev) => prev.map((x) => (x.id === t.id ? { ...x, ...updated } : x)));
-      showToast(`${t.name} ab ${cap(next)} hai`);
+      showToast(`${t.name} has been ${next === "ACTIVE" ? "activated" : "deactivated"}.`);
     } catch (e) {
       showToast(e.message);
     } finally {
@@ -193,10 +204,20 @@ export default function Tenants() {
         </div>
       )}
 
-      {loading && <div className="sa-card sa-state">Tenants load ho rahe hain...</div>}
+      {loading && <div className="sa-card sa-state">Loading tenants...</div>}
 
       {!loading && !error && total === 0 && (
-        <div className="sa-card sa-state">{items.length ? "Filter se koi tenant nahi mila." : "Abhi koi tenant nahi hai."}</div>
+        <div className="sa-card sa-state">
+          {items.length ? (
+            <p>No tenants match your search or filters.</p>
+          ) : (
+            <>
+              <h3>No tenants yet</h3>
+              <p>Create your first tenant to get started.</p>
+              <Link className="sa-btn sa-btn-primary" to={`${base}/tenants/new`}>{I.plus} Create Tenant</Link>
+            </>
+          )}
+        </div>
       )}
 
       {/* list */}
@@ -252,7 +273,7 @@ export default function Tenants() {
 
       {!loading && !error && total > 0 && (
         <div className="sa-foot">
-          <span>Showing {start + 1} – {Math.min(start + size, total)} of {total}</span>
+          <span>Showing {start + 1} – {Math.min(start + size, total)} of {total} tenants</span>
           <div className="sa-pager">
             <button disabled={cur === 1} onClick={() => setPage(cur - 1)} aria-label="Previous page">{I.chevL}</button>
             {pageNums.map((n) => (

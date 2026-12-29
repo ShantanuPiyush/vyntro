@@ -24,7 +24,7 @@ export default function SuperAdminLogin() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // pehle se login hai to seedha andar
+  // already signed in -> go straight to the app
   if (auth?.userType === "SUPER_ADMIN") return <Navigate to={`${base}/tenants`} replace />;
 
   const submit = async (e) => {
@@ -34,12 +34,12 @@ export default function SuperAdminLogin() {
     try {
       const data = await loginSuperAdmin(email.trim(), password);
       if (data.userType !== "SUPER_ADMIN") {
-        throw new Error("Ye account Super Admin ka nahi hai.");
+        throw new Error("This account does not have Super Admin access.");
       }
       login(data, remember);
       navigate(location.state?.from || `${base}/tenants`, { replace: true });
     } catch (err) {
-      setError(err.message || "Login fail ho gaya.");
+      setError(err.message || "Sign in failed. Please try again.");
     } finally {
       setLoading(false);
     }

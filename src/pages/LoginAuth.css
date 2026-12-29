@@ -1,0 +1,12 @@
+/* Extra styles for the real login (error banner + loading state) */
+.bb-alert {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #ffe9e9;
+  border: 1px solid #ffc9c9;
+  color: #b42318;
+  font-size: 14px;
+  font-weight: 600;
+}
+.bb-submit:disabled { opacity: 0.7; cursor: wait; }

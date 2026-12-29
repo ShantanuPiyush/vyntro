@@ -1,10 +1,10 @@
 import { readAuth } from "./storage.js";
 
 /*
-  Backend ka address.
+  Backend base URL.
   - Default: http://localhost:8081
-  - Badalna ho to project ki .env me:  VITE_API_BASE_URL=https://your-api.com
-  - Vite proxy use karna ho to:        VITE_API_BASE_URL=      (khali)
+  - Override in the project's .env:  VITE_API_BASE_URL=https://your-api.com
+  - To use the Vite dev proxy, set an empty value:  VITE_API_BASE_URL=
 */
 const BASE = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8081").replace(/\/$/, "");
 
@@ -24,7 +24,7 @@ export async function api(path, { method = "GET", body, params, auth = true } = 
     });
   }
 
-  const headers = { Accept: "application/json" };
+  const headers = {Accept: "application/json","ngrok-skip-browser-warning": "true"};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (auth) {
     const a = readAuth();
@@ -36,7 +36,7 @@ export async function api(path, { method = "GET", body, params, auth = true } = 
     res = await fetch(url, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
   } catch {
     throw new ApiError(
-      "Server se connect nahi ho paya. Backend (localhost:8081) chal raha hai? Agar chal raha hai to CORS allow karna padega ya Vite proxy lagana padega.",
+      "Unable to reach the server. Please make sure the backend is running and that CORS or the dev proxy is configured.",
       0,
       null
     );
@@ -55,29 +55,74 @@ export async function api(path, { method = "GET", body, params, auth = true } = 
     const msg =
       (data && typeof data === "object" && (data.message || data.error || data.detail)) ||
       (typeof data === "string" && data) ||
-      `Request fail ho gayi (${res.status})`;
+      `Request failed with status ${res.status}.`;
     throw new ApiError(msg, res.status, data);
   }
   return data;
 }
 
-// List kabhi array aati hai, kabhi {content:[...]} (Spring page). Dono chalega.
+/* Extracts the list from either a plain array or a Spring page ({ content: [...] }). */
 export function normalizeList(data) {
   if (Array.isArray(data)) return data;
   if (!data || typeof data !== "object") return [];
-  return data.content || data.items || data.data || data.records || data.tenants || data.results || [];
+  return data.content || data.items || data.data || data.records || data.results || [];
 }
 
-/* ---------------- endpoints ---------------- */
+/* Maps backend validation errors to { fieldName: message }. Handles the common shapes. */
+export function fieldErrorsFrom(data) {
+  const out = {};
+  if (!data || typeof data !== "object") return out;
+  const list = data.errors || data.fieldErrors || data.violations;
+  if (Array.isArray(list)) {
+    list.forEach((e) => {
+      const f = e.field || e.property || e.name;
+      const m = e.message || e.defaultMessage;
+      if (f && m) out[f] = m;
+    });
+  } else if (list && typeof list === "object") {
+    Object.entries(list).forEach(([f, m]) => { out[f] = Array.isArray(m) ? m.join(", ") : String(m); });
+  }
+  return out;
+}
+
+/* ---------------- Auth ---------------- */
 export const loginSuperAdmin = (email, password) =>
   api("/api/v1/platform/auth/super-admin/login", { method: "POST", auth: false, body: { email, password } });
 
-export const listTenants = async () =>
-  normalizeList(await api("/api/v1/platform/tenants", { params: { page: 0, size: 500 } }));
+/* ---------------- Tenants ---------------- */
+export const PLANS = ["STARTER", "BUSINESS", "ENTERPRISE"];
+export const INDUSTRIES = [
+  "Furniture Manufacturing", "Handicrafts", "Home Decor", "Textiles", "Export House", "Other",
+];
 
 /*
-  Status badalne ki API ka request body abhi confirm nahi hai.
-  Abhi  { status: "ACTIVE" | "INACTIVE" }  bhej rahe hain. Galat ho to yahin sahi kar dena.
+  GET /api/v1/platform/tenants returns a Spring page:
+  { content, totalPages, totalElements, number, size, ... }
+  All pages are fetched here so the filters and KPIs always reflect the full data set.
+*/
+export async function listTenants() {
+  const size = 100;
+  const MAX_PAGES = 50;
+  let page = 0;
+  let totalPages = 1;
+  let all = [];
+  do {
+    const data = await api("/api/v1/platform/tenants", { params: { page, size } });
+    all = all.concat(normalizeList(data));
+    totalPages = Array.isArray(data) ? 1 : data?.totalPages ?? 1;
+    page += 1;
+  } while (page < totalPages && page < MAX_PAGES);
+
+  // newest first
+  return all.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0) || (b.id || 0) - (a.id || 0));
+}
+
+/* POST /api/v1/platform/tenants -> returns the created tenant */
+export const createTenant = (payload) => api("/api/v1/platform/tenants", { method: "POST", body: payload });
+
+/*
+  PATCH /api/v1/platform/tenants/{id}/status
+  The request body is assumed to be { status: "ACTIVE" | "INACTIVE" }. Adjust here if the API differs.
 */
 export const setTenantStatus = (id, status) =>
   api(`/api/v1/platform/tenants/${id}/status`, { method: "PATCH", body: { status } });
