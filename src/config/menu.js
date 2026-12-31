@@ -59,7 +59,7 @@ export const menu = [
     children: [
       {
         id: "company", label: "Company & Team", icon: "building",
-        children: [{ label: "Company Profile" }, { label: "Team Members" }, { label: "Roles & Permissions" }],
+        children: [{ label: "Company Profile", path: "/company" },{ label: "Users", path: "/users" }, { label: "Team Members" }, { label: "Roles & Permissions" }],
       },
       {
         id: "masters", label: "Product Masters", icon: "box",

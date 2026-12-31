@@ -24,7 +24,11 @@ export async function api(path, { method = "GET", body, params, auth = true } = 
     });
   }
 
-  const headers = {Accept: "application/json","ngrok-skip-browser-warning": "true"};
+  const headers = { Accept: "application/json" };
+
+if (BASE.includes(".ngrok-free.dev")) {
+  headers["ngrok-skip-browser-warning"] = "true";
+}
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (auth) {
     const a = readAuth();
